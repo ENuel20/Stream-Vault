@@ -21,9 +21,10 @@ export async function getStream(streamId: number): Promise<StreamView> {
   const { contractId, passphrase } = getConfig();
   if (!contractId) throw new Error("Missing NEXT_PUBLIC_VAULT_CONTRACT_ID");
   const srv = server();
-  // Use a dummy source for simulation-only reads.
-  const dummy = StellarSdk.Keypair.random().publicKey();
-  const account = new StellarSdk.Account(dummy, "0");
+  // Simulation-only reads need a source account but no signature, so use a
+  // throwaway random keypair that is never funded.
+  const simulationSource = StellarSdk.Keypair.random().publicKey();
+  const account = new StellarSdk.Account(simulationSource, "0");
   const contract = new StellarSdk.Contract(contractId);
   const tx = new StellarSdk.TransactionBuilder(account, {
     fee: StellarSdk.BASE_FEE,

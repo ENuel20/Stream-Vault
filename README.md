@@ -10,8 +10,8 @@ Senders lock any Stellar Asset Contract (SAC) token (XLM, USDC, ...) into a stre
 
 ## Prerequisites
 
-- Rust stable + `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`)
-- [Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli): `cargo install --locked stellar-cli --features opt`
+- Rust stable 1.96+ with the `wasm32v1-none` target (`rustup target add wasm32v1-none` if missing)
+- [Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) v30.0.1+
 - Node.js 18+
 - [Freighter wallet](https://www.freighter.app/) (browser extension) for Testnet
 
@@ -23,10 +23,10 @@ cargo test
 stellar contract build
 ```
 
-The optimized WASM lands in `target/wasm32-unknown-unknown/release/stream_vault.wasm`.
+The optimized WASM lands in `target/wasm32v1-none/release/stream_vault.wasm`.
 
-> The committed `Cargo.lock` pins `ed25519-dalek` to v2, which `soroban-sdk`
-> v22 requires (v3 breaks its build). Keep the lockfile when building.
+> The committed `Cargo.lock` pins the full `soroban-sdk` v30 dependency tree.
+> Keep the lockfile when building (`cargo build --locked`, as CI does).
 
 ## Deploy to Stellar Testnet
 
@@ -50,6 +50,24 @@ stellar contract invoke \
 ```
 
 Mainnet uses `--network mainnet` with a funded identity. See [ARCHITECTURE.md](./ARCHITECTURE.md) for state layout and invariants.
+
+## Deployment (Testnet)
+
+Live deployment (Dec 6, 2026, protocol 30). Full record: [deployments/testnet.json](./deployments/testnet.json).
+
+| Item | Value |
+|---|---|
+| Contract ID | `CAU35I3HNB5LB5HFQVJ5LHNWHQJBOHQMZC3HRJGVDNLFM6MDEK5GEKGK` |
+| Network | testnet (`Test SDF Network ; September 2015`) |
+| RPC | `https://soroban-testnet.stellar.org` |
+| WASM hash | `f54051f3a4d5285fbbffafcbc44083764a6f5735ae447f732b4a112cbe11cdc6` (22,330 bytes) |
+| Deployer / admin | `GCF6F4OUN3VE3B4KJYXJHVA6VR7PKQIV7PKDVRPZTDP44JHNI7QK5JYX` |
+| Upload transaction hash | `f6821c7c60ce967da195f172f327c003585abcf7c1fcfbcc3cd801613e1d9e55` (ledger 6108384) |
+| Deploy transaction hash | `c433ae627f5ffa377efbac3b0f119882bcafc1c582735c785059177bda2d16a2` (ledger 6108386) |
+| Initialize transaction hash | `260acc3d743c61134b9782ad3e1a91318ee758fa9682be5d669e7530fe589acc` (ledger 6108388) |
+| Test XLM SAC token | `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` |
+| E2E smoke test | stream 0: created (ledger 6108393), withdrew 20000000 stroops (ledger 6108511) |
+| Explorer | [contract on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CAU35I3HNB5LB5HFQVJ5LHNWHQJBOHQMZC3HRJGVDNLFM6MDEK5GEKGK) |
 
 ## Quick CLI flows (testnet)
 
@@ -83,6 +101,30 @@ npm run dev
 
 Open `http://localhost:3000`, connect Freighter (Testnet mode), then create / load / withdraw / cancel streams. All invocations are simulated before signing; failures surface with the simulation error.
 
+## Usage
+
+Typical stream lifecycle (Testnet):
+
+1. Sender locks tokens: create a stream via the frontend or the
+   `create_stream` CLI call above.
+2. Recipient withdraws vested funds over time (`withdraw`); the UI shows the
+   live vested and withdrawable amounts.
+3. Sender optionally cancels a cancellable stream (`cancel`): vested funds
+   settle to the recipient, the unvested remainder refunds to the sender.
+
+All state-changing calls are simulated before signing; failures surface with
+the simulation error. Full method reference: [docs/api.md](./docs/api.md).
+
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `NEXT_PUBLIC_STELLAR_NETWORK` | No | `testnet` (default) or `pubnet`. Selects RPC URL and passphrase. |
+| `NEXT_PUBLIC_VAULT_CONTRACT_ID` | Yes | Deployed `StreamVault` contract id (`C...`). See the deployment table below. |
+
+Copy `frontend/.env.example` to `frontend/.env.local` and fill in the
+contract id. Never commit `.env.local` (it is gitignored).
+
 ## Contract API
 
 | Method | Auth | Description |
@@ -100,7 +142,7 @@ Amounts are `i128` in stroops (7 decimals). Times are unix seconds; `start < end
 
 ## Wave submission notes
 
-- One-command verification: `cargo test` passes with 4 tests (vesting math, init replay, time validation, full SAC lifecycle).
+- One-command verification: `cargo test` passes with 6 tests (4 unit: vesting math, init replay, time validation, full SAC lifecycle; 2 interface: cancel settlement, pagination).
 - No admin backdoor: admin exists only to mark initialization; funds move only via stream rules + `require_auth`.
 - Events emitted: `init`, `created`, `withdraw`, `cancel` for indexer support.
 
@@ -108,11 +150,13 @@ Amounts are `i128` in stroops (7 decimals). Times are unix seconds; `start < end
 
 | Check | Result |
 |---|---|
-| `cargo test` (contract) | 4/4 pass, zero warnings |
+| `cargo test` (contract) | 6/6 pass, zero warnings |
 | `cargo clippy --all-targets` | clean |
 | `cargo fmt --check` | clean |
-| WASM release build (`stream_vault.wasm`, 36 KB) | OK |
-| `tsc --noEmit` + `next build` (frontend) | OK |
+| WASM release build (`stream_vault.wasm`, 22 KB) | OK |
+| `npm run lint` + `tsc --noEmit` + `next build` (frontend) | OK |
+| Testnet deploy + E2E stream lifecycle | OK (see deployment table) |
 
-Pinned versions: `soroban-sdk` 22.0.11, `@stellar/stellar-sdk` 13.3.0,
-`@stellar/freighter-api` 4.1.0, `next` 14.2.5, Rust 1.96.
+Pinned versions: `soroban-sdk` 30.0.0, `stellar-cli` 30.0.1,
+`@stellar/stellar-sdk` 17.5.0, `@stellar/freighter-api` 6.0.1, `next` 14.2.35,
+Rust 1.96, testnet protocol 30.

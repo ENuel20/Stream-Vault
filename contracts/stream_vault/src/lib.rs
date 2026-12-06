@@ -3,8 +3,8 @@
 #![allow(clippy::too_many_arguments)]
 
 use soroban_sdk::{
-    contract, contracterror, contractimpl, contracttype, token::TokenClient, Address, Env, Symbol,
-    Vec,
+    contract, contracterror, contractevent, contractimpl, contracttype, token::TokenClient,
+    Address, Env, Symbol, Vec,
 };
 
 // ---------------------------------------------------------------------------
@@ -38,6 +38,47 @@ pub struct Stream {
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CancelResult {
+    pub recipient_payout: i128,
+    pub sender_refund: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InitEvent {
+    #[topic]
+    pub kind: Symbol,
+    pub admin: Address,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CreatedEvent {
+    #[topic]
+    pub kind: Symbol,
+    pub stream_id: u64,
+    pub sender: Address,
+    pub recipient: Address,
+    pub token: Address,
+    pub amount: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WithdrawEvent {
+    #[topic]
+    pub kind: Symbol,
+    pub stream_id: u64,
+    pub recipient: Address,
+    pub amount: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CancelEvent {
+    #[topic]
+    pub kind: Symbol,
+    pub stream_id: u64,
+    pub sender: Address,
     pub recipient_payout: i128,
     pub sender_refund: i128,
 }
@@ -142,7 +183,11 @@ impl StreamVault {
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Counter, &0u64);
         extend_instance(&env);
-        env.events().publish((Symbol::new(&env, "init"),), admin);
+        InitEvent {
+            kind: Symbol::new(&env, "init"),
+            admin,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -199,7 +244,7 @@ impl StreamVault {
 
         // Pull funds into the vault.
         let client = TokenClient::new(&env, &token);
-        client.transfer(&sender, &env.current_contract_address(), &amount);
+        client.transfer(&sender, env.current_contract_address(), &amount);
 
         // Allocate id.
         let count: u64 = env
@@ -228,10 +273,15 @@ impl StreamVault {
         save_stream(&env, stream_id, &stream);
         extend_instance(&env);
 
-        env.events().publish(
-            (Symbol::new(&env, "created"),),
-            (stream_id, sender, recipient, token, amount),
-        );
+        CreatedEvent {
+            kind: Symbol::new(&env, "created"),
+            stream_id,
+            sender,
+            recipient,
+            token,
+            amount,
+        }
+        .publish(&env);
         Ok(stream_id)
     }
 
@@ -260,10 +310,13 @@ impl StreamVault {
         let client = TokenClient::new(&env, &stream.token);
         client.transfer(&env.current_contract_address(), &stream.recipient, &owed);
 
-        env.events().publish(
-            (Symbol::new(&env, "withdraw"),),
-            (stream_id, stream.recipient.clone(), owed),
-        );
+        WithdrawEvent {
+            kind: Symbol::new(&env, "withdraw"),
+            stream_id,
+            recipient: stream.recipient.clone(),
+            amount: owed,
+        }
+        .publish(&env);
         Ok(owed)
     }
 
@@ -299,15 +352,14 @@ impl StreamVault {
             client.transfer(&contract_addr, &stream.sender, &sender_refund);
         }
 
-        env.events().publish(
-            (Symbol::new(&env, "cancel"),),
-            (
-                stream_id,
-                stream.sender.clone(),
-                recipient_payout,
-                sender_refund,
-            ),
-        );
+        CancelEvent {
+            kind: Symbol::new(&env, "cancel"),
+            stream_id,
+            sender: stream.sender.clone(),
+            recipient_payout,
+            sender_refund,
+        }
+        .publish(&env);
         Ok(CancelResult {
             recipient_payout,
             sender_refund,

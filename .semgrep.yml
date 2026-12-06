@@ -1,0 +1,21 @@
+# Semgrep OSS rules for Stream-Vault.
+# Run locally: semgrep scan --config .semgrep.yml
+# Also runs in CI (security-scan job).
+rules:
+  - id: stellar-secret-key-in-code
+    languages: [rust, typescript, javascript]
+    severity: ERROR
+    message: Possible Stellar secret key (S...) committed in source code.
+    pattern-regex: 'S[A-Z2-7]{55}'
+    paths:
+      exclude:
+        - '*_test.*'
+        - '*.test.*'
+        - tests/*
+        - '**/tests/*'
+
+  - id: pem-private-key-in-code
+    languages: [rust, typescript, javascript]
+    severity: ERROR
+    message: Possible PEM private key committed in source code.
+    pattern-regex: '-----BEGIN .*PRIVATE KEY-----'

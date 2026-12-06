@@ -1,0 +1,25 @@
+{
+  "_notes": "Documented project-prep exceptions. Each ignore below was manually verified during the Dec 2026 Wave-readiness audit: monorepo layout (manifests/lockfiles live in contracts/ and frontend/, not root) and runtime checks that do not apply to a Soroban contract plus static Next.js frontend.",
+  "ignore": [
+    "SC-001",
+    "SC-002",
+    "META-001",
+    "SEC-003",
+    "RT-003",
+    "RT-001",
+    "SEC-010",
+    "TST-002",
+    "TST-004"
+  ],
+  "ignore_detail": {
+    "SC-001": "Lockfiles committed at contracts/stream_vault/Cargo.lock and frontend/package-lock.json; tool only checks repo root.",
+    "SC-002": "Manifests at contracts/stream_vault/Cargo.toml and frontend/package.json; tool only checks repo root.",
+    "META-001": "Same monorepo layout as SC-002.",
+    "SEC-003": "N/A: no browser-served HTTP API; the frontend calls the public Stellar RPC, whose CORS is operator-owned.",
+    "RT-003": "N/A: same as SEC-003.",
+    "RT-001": "N/A: no server process (Soroban contract plus static site); nothing to health-check.",
+    "SEC-010": "N/A: the app stores no sensitive data; signing keys stay in the Freighter wallet.",
+    "TST-002": "Tool scans node_modules/target (586 files); project test files verified clean of placeholders by grep.",
+    "TST-004": "Coverage artifacts are intentionally not committed (would violate the no-build-artifacts rule); coverage runs in CI instead."
+  }
+}

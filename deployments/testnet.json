@@ -1,0 +1,47 @@
+{
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "protocol_version": 30,
+  "contract_id": "CAU35I3HNB5LB5HFQVJ5LHNWHQJBOHQMZC3HRJGVDNLFM6MDEK5GEKGK",
+  "wasm_hash": "f54051f3a4d5285fbbffafcbc44083764a6f5735ae447f732b4a112cbe11cdc6",
+  "wasm_size_bytes": 22330,
+  "deployer": "GCF6F4OUN3VE3B4KJYXJHVA6VR7PKQIV7PKDVRPZTDP44JHNI7QK5JYX",
+  "admin": "GCF6F4OUN3VE3B4KJYXJHVA6VR7PKQIV7PKDVRPZTDP44JHNI7QK5JYX",
+  "deployed_at": "2026-12-06",
+  "toolchain": {
+    "soroban_sdk": "30.0.0",
+    "stellar_cli": "30.0.1",
+    "rust": "1.96.0"
+  },
+  "transactions": {
+    "upload_wasm": {
+      "hash": "f6821c7c60ce967da195f172f327c003585abcf7c1fcfbcc3cd801613e1d9e55",
+      "ledger": 6108384
+    },
+    "deploy": {
+      "hash": "c433ae627f5ffa377efbac3b0f119882bcafc1c582735c785059177bda2d16a2",
+      "ledger": 6108386
+    },
+    "initialize": {
+      "hash": "260acc3d743c61134b9782ad3e1a91318ee758fa9682be5d669e7530fe589acc",
+      "ledger": 6108388
+    }
+  },
+  "e2e_stream_smoke_test": {
+    "stream_id": 0,
+    "sender": "GCF6F4OUN3VE3B4KJYXJHVA6VR7PKQIV7PKDVRPZTDP44JHNI7QK5JYX",
+    "recipient": "GDLSSW3IEG4JWQFETVCFCKKH2DAPUINE3WWNA4MD42KVFQ46G47KPDOO",
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "token_description": "Stellar Asset Contract for native XLM on testnet",
+    "amount_stroops": "20000000",
+    "create_tx": "3e020e3ee384dbc7d3098825469292b197a05a0aec46c568cce775796e949d5f",
+    "create_ledger": 6108393,
+    "withdraw_tx": "f12b9b9cc40e12cf7b7baa6fa43a4e0f45b1d8053a47f82d50d169858fc12e33",
+    "withdraw_ledger": 6108511,
+    "withdrawn_stroops": "20000000"
+  },
+  "explorers": {
+    "contract": "https://stellar.expert/explorer/testnet/contract/CAU35I3HNB5LB5HFQVJ5LHNWHQJBOHQMZC3HRJGVDNLFM6MDEK5GEKGK"
+  }
+}
