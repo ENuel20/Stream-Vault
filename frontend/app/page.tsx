@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { connectWallet } from "../lib/stellar";
+import { connectWallet, mapContractError } from "../lib/stellar";
 import {
   createStream,
   getStream,
@@ -27,7 +27,7 @@ export default function Home() {
       setWallet(addr);
       setStatus(`Connected: ${addr}`);
     } catch (e) {
-      setStatus(`Connect failed: ${(e as Error).message}`);
+      setStatus(`Connect failed: ${mapContractError(e)}`);
     }
   }
 
@@ -49,7 +49,7 @@ export default function Home() {
       });
       setStatus(`Stream created: ${hash}`);
     } catch (e) {
-      setStatus(`Create failed: ${(e as Error).message}`);
+      setStatus(`Create failed: ${mapContractError(e)}`);
     }
   }
 
@@ -59,7 +59,7 @@ export default function Home() {
       setStream(s);
       setStatus(`Loaded stream #${s.id}`);
     } catch (e) {
-      setStatus(`Load failed: ${(e as Error).message}`);
+      setStatus(`Load failed: ${mapContractError(e)}`);
     }
   }
 
@@ -68,7 +68,7 @@ export default function Home() {
       const hash = await withdrawStream({ caller: wallet, streamId: Number(streamId) });
       setStatus(`Withdraw submitted: ${hash}`);
     } catch (e) {
-      setStatus(`Withdraw failed: ${(e as Error).message}`);
+      setStatus(`Withdraw failed: ${mapContractError(e)}`);
     }
   }
 
@@ -77,7 +77,7 @@ export default function Home() {
       const hash = await cancelStream({ caller: wallet, streamId: Number(streamId) });
       setStatus(`Cancel submitted: ${hash}`);
     } catch (e) {
-      setStatus(`Cancel failed: ${(e as Error).message}`);
+      setStatus(`Cancel failed: ${mapContractError(e)}`);
     }
   }
 

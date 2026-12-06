@@ -112,6 +112,80 @@ export async function invokeContract(params: {
   }
 }
 
+/**
+ * Map a contract error (VaultError variant or Soroban error code) to a
+ * one-sentence, human-readable message for display in the UI.
+ * Raw errors are kept in the console for debugging.
+ */
+export const VAULT_ERROR_MESSAGES: Record<number, string> = {
+  1: "This vault has already been initialized.",
+  2: "The vault has not been initialized yet.",
+  3: "You are not authorized to perform this action.",
+  4: "The amount must be greater than zero.",
+  5: "Invalid time parameters: check start, cliff, and end times.",
+  6: "Stream not found.",
+  7: "This stream has been cancelled.",
+  8: "There is nothing to withdraw right now.",
+  9: "This stream cannot be cancelled.",
+};
+
+export const VAULT_ERROR_NAMES: Record<string, string> = {
+  AlreadyInitialized: "This vault has already been initialized.",
+  NotInitialized: "The vault has not been initialized yet.",
+  Unauthorized: "You are not authorized to perform this action.",
+  InvalidAmount: "The amount must be greater than zero.",
+  InvalidTime: "Invalid time parameters: check start, cliff, and end times.",
+  StreamNotFound: "Stream not found.",
+  StreamCancelled: "This stream has been cancelled.",
+  NothingToWithdraw: "There is nothing to withdraw right now.",
+  NotCancellable: "This stream cannot be cancelled.",
+};
+
+/**
+ * Translate a raw contract/simulation/wallet error into a human-readable
+ * message.  Keeps the raw error in the console for debugging.
+ */
+export function mapContractError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  console.error("[StreamVault] raw error:", err);
+
+  // Try to extract a VaultError variant name from the message.
+  for (const [name, msg] of Object.entries(VAULT_ERROR_NAMES)) {
+    if (raw.includes(name)) return msg;
+  }
+
+  // Try to extract a numeric error code (e.g. Error(Contract, #4)).
+  const codeMatch = raw.match(/#(\d+)/);
+  if (codeMatch) {
+    const code = Number(codeMatch[1]);
+    if (VAULT_ERROR_MESSAGES[code]) return VAULT_ERROR_MESSAGES[code];
+  }
+
+  // Simulation / submission wrappers.
+  if (raw.includes("Simulation failed")) {
+    // Try to find a VaultError name inside the JSON blob.
+    for (const [name, msg] of Object.entries(VAULT_ERROR_NAMES)) {
+      if (raw.includes(name)) return msg;
+    }
+    return "The transaction could not be simulated. Please check your inputs.";
+  }
+  if (raw.includes("Submit failed")) {
+    return "The transaction could not be submitted. Please try again.";
+  }
+  if (raw.includes("Transaction failed")) {
+    return "The transaction failed on-chain. Please try again.";
+  }
+  if (raw.includes("Transaction timed out")) {
+    return "The transaction timed out. Please try again.";
+  }
+
+  // Fallback.
+  if (raw.trim() === "") {
+    return "An unexpected error occurred. Please try again.";
+  }
+  return "An unexpected error occurred. Please try again.";
+}
+
 // -- ScVal helpers -----------------------------------------------------
 
 export const sc = {
