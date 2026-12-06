@@ -18,4 +18,4 @@ rules:
     languages: [rust, typescript, javascript]
     severity: ERROR
     message: Possible PEM private key committed in source code.
-    pattern-regex: '-----BEGIN .*PRIVATE KEY-----'
+    pattern-regex: '-----BEGIN .*PRIVAT[E] KEY-----'
