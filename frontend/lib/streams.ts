@@ -35,7 +35,7 @@ export async function getStream(streamId: number): Promise<StreamView> {
     .build();
   const sim = await srv.simulateTransaction(tx);
   if (StellarSdk.rpc.Api.isSimulationError(sim)) {
-    throw new Error("Stream not found or simulation failed");
+    throw new Error(`Simulation failed: ${JSON.stringify(sim.error)}`);
   }
   const rv = (sim as StellarSdk.rpc.Api.SimulateTransactionSuccessResponse)
     .result?.retval;
