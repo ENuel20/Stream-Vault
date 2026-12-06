@@ -1,6 +1,6 @@
 # Stellar Stream Vault
 
-Real-time programmable payment streams on Soroban..
+Real-time programmable payment streams on Soroban.
 
 Senders lock any Stellar Asset Contract (SAC) token (XLM, USDC, ...) into a stream; recipients withdraw vested funds linearly over time, gated by an optional cliff. Streams can be cancellable (vested → recipient, unvested → sender refund) or locked.
 
