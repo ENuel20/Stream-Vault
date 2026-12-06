@@ -1,8 +1,8 @@
-# Stellar Stream Vault — Wave Program Architecture
+# Stellar Stream Vault — Architecture
 
 **Selected concept:** Real-time programmable payment streams on Soroban.
 
-Why this pick for Drips Wave x Stellar (Jan 2026 launch partner): Drips is a streaming-payments protocol. A native Stellar streaming primitive is the highest-alignment, highest-impact build — it brings Drips-style "Fix, Merge, Earn, Stream" to Soroban, and fits Stellar's payments + USDC + anchors thesis.
+Why this: streaming payments are a core primitive — senders lock tokens, recipients withdraw vested funds over time. A native Soroban implementation fits Stellar's payments + USDC + anchors thesis.
 
 ## System overview
 

@@ -105,6 +105,9 @@ export default function Home() {
     <main style={box}>
       <h1>Stellar Stream Vault</h1>
       <p>Programmable payment streams on Soroban. Testnet ready.</p>
+      <p>
+        <a href="https://enuel20.github.io/Stream-Vault/">Documentation</a>
+      </p>
       <button style={btn} onClick={onConnect}>
         {wallet ? "Reconnect" : "Connect Freighter"}
       </button>

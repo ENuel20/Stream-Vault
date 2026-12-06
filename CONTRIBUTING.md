@@ -60,7 +60,7 @@ npm run build
 
 ## Readiness audit
 
-Before submitting to a Wave program, run the readiness audit:
+Before a release, run the readiness audit:
 
 ```bash
 python3 -m project_prep.cli /path/to/Stream-Vault --profile stellar-soroban

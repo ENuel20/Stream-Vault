@@ -1,11 +1,12 @@
 # Stellar Stream Vault
 
-Real-time programmable payment streams on Soroban — built for the **Drips Wave x Stellar** program.
+Real-time programmable payment streams on Soroban.
 
 Senders lock any Stellar Asset Contract (SAC) token (XLM, USDC, ...) into a stream; recipients withdraw vested funds linearly over time, gated by an optional cliff. Streams can be cancellable (vested → recipient, unvested → sender refund) or locked.
 
 - Contract: `contracts/stream_vault` (Soroban / Rust)
 - Frontend: `frontend/` (Next.js + `@stellar/stellar-sdk` + `@stellar/freighter-api`)
+- Docs site: [enuel20.github.io/Stream-Vault](https://enuel20.github.io/Stream-Vault/) (source in `docs-site/`, deployed by the Deploy docs workflow)
 - Architecture + security invariants: [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ## Prerequisites
@@ -140,7 +141,7 @@ contract id. Never commit `.env.local` (it is gitignored).
 
 Amounts are `i128` in stroops (7 decimals). Times are unix seconds; `start < end`, `start <= cliff <= end`, `start >= now` enforced.
 
-## Wave submission notes
+## Verification notes
 
 - One-command verification: `cargo test` passes with 6 tests (4 unit: vesting math, init replay, time validation, full SAC lifecycle; 2 interface: cancel settlement, pagination).
 - No admin backdoor: admin exists only to mark initialization; funds move only via stream rules + `require_auth`.

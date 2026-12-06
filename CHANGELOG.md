@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Drips Wave submission hardening: MIT license, Code of Conduct,
+- Release hardening: MIT license, Code of Conduct,
   contributing guide, security policy, CI workflow, Semgrep rules, API
   reference, and a testnet deployment record.
 - Soroban interface tests (`tests/interface_test.rs`): cancel settlement

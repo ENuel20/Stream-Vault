@@ -1,5 +1,5 @@
 {
-  "_notes": "Documented project-prep exceptions. Each ignore below was manually verified during the Dec 2026 Wave-readiness audit: monorepo layout (manifests/lockfiles live in contracts/ and frontend/, not root) and runtime checks that do not apply to a Soroban contract plus static Next.js frontend.",
+  "_notes": "Documented project-prep exceptions. Each ignore below was manually verified during the Dec 2026 release-readiness audit: monorepo layout (manifests/lockfiles live in contracts/ and frontend/, not root) and runtime checks that do not apply to a Soroban contract plus static Next.js frontend.",
   "ignore": [
     "SC-001",
     "SC-002",
