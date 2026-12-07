@@ -11,7 +11,6 @@ Senders lock any Stellar Asset Contract (SAC) token (XLM, USDC, ...) into a stre
 
 ## Documentation
 
-The docs site is a full developer guide, not a README mirror:
 
 - [Introduction](https://cask-protocol.github.io/Stream-Vault/introduction) — what it does and what it deliberately does not do
 - [Quickstart](https://cask-protocol.github.io/Stream-Vault/getting-started) — CLI, frontend, and first stream
