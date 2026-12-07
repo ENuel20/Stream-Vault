@@ -5,7 +5,7 @@
   "description": "Next.js frontend for Stellar Stream Vault",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ENuel20/Stream-Vault.git"
+    "url": "https://github.com/cask-protocol/Stream-Vault.git"
   },
   "license": "MIT",
   "scripts": {

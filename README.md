@@ -1,13 +1,25 @@
 # Stellar Stream Vault
 
-Real-time programmable payment streams on Soroban...
+Real-time programmable payment streams on Soroban. Part of [Cask Protocol](https://github.com/cask-protocol).
 
 Senders lock any Stellar Asset Contract (SAC) token (XLM, USDC, ...) into a stream; recipients withdraw vested funds linearly over time, gated by an optional cliff. Streams can be cancellable (vested → recipient, unvested → sender refund) or locked.
 
 - Contract: `contracts/stream_vault` (Soroban / Rust)
 - Frontend: `frontend/` (Next.js + `@stellar/stellar-sdk` + `@stellar/freighter-api`)
-- Docs site: [enuel20.github.io/Stream-Vault](https://enuel20.github.io/Stream-Vault/) (source in `docs-site/`, deployed by the Deploy docs workflow)
+- Docs site: [cask-protocol.github.io/Stream-Vault](https://cask-protocol.github.io/Stream-Vault/) (source in `docs-site/`, deployed by the Deploy docs workflow)
 - Architecture + security invariants: [ARCHITECTURE.md](./ARCHITECTURE.md)
+
+## Documentation
+
+The docs site is a full developer guide, not a README mirror:
+
+- [Introduction](https://cask-protocol.github.io/Stream-Vault/introduction) — what it does and what it deliberately does not do
+- [Quickstart](https://cask-protocol.github.io/Stream-Vault/getting-started) — CLI, frontend, and first stream
+- [Core concepts](https://cask-protocol.github.io/Stream-Vault/concepts) — vesting math, cliffs, cancellation, units
+- [Contract API](https://cask-protocol.github.io/Stream-Vault/api) — every method, error, and event
+- [TypeScript integration](https://cask-protocol.github.io/Stream-Vault/integration) — build your own client
+- [Security model](https://cask-protocol.github.io/Stream-Vault/security) — invariants, threat model, limitations
+- [Deployment](https://cask-protocol.github.io/Stream-Vault/deployment) — testnet record and mainnet checklist
 
 ## Prerequisites
 
@@ -38,7 +50,7 @@ stellar keys fund deployer
 
 # 2. Deploy
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/stream_vault.wasm \
+  --wasm target/wasm32v1-none/release/stream_vault.wasm \
   --source deployer \
   --network testnet
 

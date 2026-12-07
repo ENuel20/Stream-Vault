@@ -32,8 +32,8 @@ struct Stream {
 }
 ```
 
-- `Instance`: `Admin`
-- `Persistent`: `Counter: u64`, `Stream(id): Stream`
+- `Instance`: `Admin`, `Counter: u64`
+- `Persistent`: `Stream(id): Stream`
 - TTL extended on every read/write (instance + persistent).
 
 ## Core functions

@@ -15,7 +15,7 @@ Thank you for your interest in contributing to Stellar Stream Vault! Here's how 
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/ENuel20/Stream-Vault.git
+   git clone https://github.com/cask-protocol/Stream-Vault.git
    cd Stream-Vault
    ```
 

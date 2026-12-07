@@ -3,7 +3,7 @@ name = "stream-vault"
 version = "1.0.0"
 edition = "2021"
 description = "Real-time programmable payment streams on Soroban"
-repository = "https://github.com/ENuel20/Stream-Vault"
+repository = "https://github.com/cask-protocol/Stream-Vault"
 license = "MIT"
 
 [lib]
