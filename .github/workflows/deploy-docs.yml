@@ -30,6 +30,23 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
+      # The repository may still be configured to build Pages from a branch
+      # (the legacy Jekyll pipeline), which overwrites this workflow's deploy.
+      # Switch the site to GitHub Actions builds before deploying.
+      - name: Ensure Pages uses GitHub Actions
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh api --method PUT "/repos/${GITHUB_REPOSITORY}/pages" \
+               -H "Accept: application/vnd.github+json" \
+               -f build_type=workflow >/dev/null; then
+            echo "Pages build type set to workflow."
+          else
+            echo "::warning::Could not switch Pages to workflow builds. Set Settings -> Pages -> Source to GitHub Actions."
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
